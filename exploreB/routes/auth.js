@@ -7,7 +7,7 @@ const User = require('../models/User');
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 router.post('/google', async (req, res) => {
-  const { token } = req.body;
+  const { token, role } = req.body;  // accept role from frontend
   try {
     const ticket = await client.verifyIdToken({
       idToken: token,
@@ -16,10 +16,8 @@ router.post('/google', async (req, res) => {
 
     const payload = ticket.getPayload();
 
-    let assignedRole = 'user'; // default role
-    if (payload.email && payload.email.endsWith('@business.com')) {
-      assignedRole = 'business_owner';
-    }
+    // Assign role from frontend, fallback to 'user' if none provided
+    const assignedRole = role || 'user';
 
     let user = await User.findOne({ googleId: payload.sub });
     if (!user) {
@@ -28,13 +26,11 @@ router.post('/google', async (req, res) => {
         email: payload.email,
         name: payload.name,
         picture: payload.picture,
-        role: assignedRole,
+        role: assignedRole,  // use frontend role here
       });
       await user.save();
-    }
-
-    // If user exists but role is not what we want, optionally update
-    if (user.role !== assignedRole) {
+    } else if (user.role !== assignedRole) {
+      // Optionally update role if different
       user.role = assignedRole;
       await user.save();
     }
