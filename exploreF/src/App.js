@@ -2,10 +2,20 @@ import React, { useState, useEffect } from "react";
 import "boxicons/css/boxicons.min.css";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
+import { Routes, Route, Link } from 'react-router-dom';
 import Categories from "./Categories";
 import Listings from "./Listings";
 import BusinessForm from "./BusinessForm";
 import Footer from "./Footer";
+
+// Import your page components (create these as separate files)
+import Home from './Home';
+import ListingDetails from './ListingDetails';
+import Favorites from './Favorites';
+import MapView from './MapView';
+import Booking from './Booking';
+import BusinessDashboard from './BusinessDashboard';
+import UserDashboard from './UserDashboard';
 
 const CLIENT_ID =
   "570926710527-sd96jvtas1a52e4vtvs85lf0abn3n6vl.apps.googleusercontent.com";
@@ -57,7 +67,7 @@ function App() {
 
   const fetchListings = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/listings");
+      const response = await fetch("http://localhost:5000/api/businesses");
       if (response.ok) {
         const listings = await response.json();
         setBusinessListings(listings);
@@ -84,115 +94,125 @@ function App() {
 
   return (
     <GoogleOAuthProvider clientId={CLIENT_ID}>
-      <div style={{ fontFamily: "Arial, sans-serif" }}>
-        {/* Header */}
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "10px 20px",
-            borderBottom: "1px solid #ddd",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-            <div
-              style={{ fontWeight: "bold", fontSize: "24px", color: "red" }}
-            >
-              HomeHeavens
-            </div>
-            <nav>
-              <a href="/" style={{ marginRight: 15 }}>
-                Home
-              </a>
-              <a href="/listings" style={{ marginRight: 15 }}>
-                Listings
-              </a>
-              <a href="/favorites" style={{ marginRight: 15 }}>
-                Favorites
-              </a>
-              <a href="/map" style={{ marginRight: 15 }}>
-                Map View
-              </a>
-            </nav>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {user ? (
-              <>
-                <img
-                  src={user.picture}
-                  alt={user.name}
-                  style={{ width: 30, borderRadius: "50%" }}
-                />
-                <span>{user.name}</span>
-                <button onClick={handleLogout} style={{ marginLeft: 10 }}>
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <GoogleLogin
-                  onSuccess={handleLoginSuccess}
-                  onError={handleLoginError}
-                />
-                {googleToken && (
-                  <div style={{ marginLeft: 10 }}>
-                    <label>
-                      <input
-                        type="radio"
-                        name="role"
-                        value="user"
-                        checked={selectedRole === "user"}
-                        onChange={(e) => setSelectedRole(e.target.value)}
-                      />
-                      User
-                    </label>
-                    <label style={{ marginLeft: 20 }}>
-                      <input
-                        type="radio"
-                        name="role"
-                        value="business_owner"
-                        checked={selectedRole === "business_owner"}
-                        onChange={(e) => setSelectedRole(e.target.value)}
-                      />
-                      Business Owner
-                    </label>
-                    <button style={{ marginLeft: 10 }} onClick={sendTokenToBackend}>
-                      Continue
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-            {user && user.role === "business_owner" && (
-              <button
-                style={{
-                  backgroundColor: "red",
-                  color: "white",
-                  padding: "8px 15px",
-                  border: "none",
-                  borderRadius: "4px",
-                  cursor: "pointer",
-                }}
-                onClick={() => setShowBusinessForm(true)}
-              >
-                List Business
-              </button>
-            )}
-          </div>
-        </header>
-
-        {/* Main Content */}
-        <main style={{ padding: "40px 20px", textAlign: "center" }}>
-          <h1
-            style={{ color: "red", fontSize: "36px", fontWeight: "bold" }}
+        <div style={{ fontFamily: "Arial, sans-serif" }}>
+          {/* Header */}
+          <header
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "10px 20px",
+              borderBottom: "1px solid #ddd",
+            }}
           >
-            Discover Local Businesses
-          </h1>
-          <p>
-            Find gyms, cafes, general stores, medical centers, and more local
-            services
-          </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+              <div
+                style={{ fontWeight: "bold", fontSize: "24px", color: "red" }}
+              >
+                HomeHeavens
+              </div>
+              <nav>
+                <Link to="/" style={{ marginRight: 15 }}>
+                  Home
+                </Link>
+                <Link to="/listings" style={{ marginRight: 15 }}>
+                  Listings
+                </Link>
+                <Link to="/favorites" style={{ marginRight: 15 }}>
+                  Favorites
+                </Link>
+                <Link to="/map" style={{ marginRight: 15 }}>
+                  Map View
+                </Link>
+              </nav>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {user ? (
+                <>
+                  <img
+                    src={user.picture}
+                    alt={user.name}
+                    style={{ width: 30, borderRadius: "50%" }}
+                  />
+                  <span>{user.name}</span>
+                  <button onClick={handleLogout} style={{ marginLeft: 10 }}>
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <GoogleLogin
+                    onSuccess={handleLoginSuccess}
+                    onError={handleLoginError}
+                  />
+                  {googleToken && (
+                    <div style={{ marginLeft: 10 }}>
+                      <label>
+                        <input
+                          type="radio"
+                          name="role"
+                          value="user"
+                          checked={selectedRole === "user"}
+                          onChange={(e) => setSelectedRole(e.target.value)}
+                        />
+                        User
+                      </label>
+                      <label style={{ marginLeft: 20 }}>
+                        <input
+                          type="radio"
+                          name="role"
+                          value="business-owner"
+                          checked={selectedRole === "business-owner"}
+                          onChange={(e) => setSelectedRole(e.target.value)}
+                        />
+                        Business Owner
+                      </label>
+                      <button style={{ marginLeft: 10 }} onClick={sendTokenToBackend}>
+                        Continue
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+              {user && user.role === "business-owner" && (
+                <button
+                  style={{
+                    backgroundColor: "red",
+                    color: "white",
+                    padding: "8px 15px",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                  }}
+                  onClick={() => setShowBusinessForm(true)}
+                >
+                  List Business
+                </button>
+              )}
+            </div>
+          </header>
+
+          {/* Routes */}
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/listings" element={
+              <Listings
+                category={selectedCategory}
+                priceRange={selectedPrice}
+                listings={businessListings}
+                currentUser={user}
+                onDeleted={handleListingDeleted}
+              />
+            } />
+            <Route path="/listings/:id" element={<ListingDetails user={user} />} />
+            <Route path="/listings/:id/book" element={<Booking user={user} />} />
+            <Route path="/favorites" element={<Favorites user={user} />} />
+            <Route path="/map" element={<MapView />} />
+            <Route path="/dashboard/business" element={<BusinessDashboard />} />
+            <Route path="/dashboard/user" element={<UserDashboard />} />
+          </Routes>
+
+          {/* Business Form Modal */}
           {showBusinessForm && (
             <BusinessForm
               onCancel={() => setShowBusinessForm(false)}
@@ -200,80 +220,9 @@ function App() {
             />
           )}
 
-          {/* Search Bar */}
-          <div
-            style={{
-              marginTop: "30px",
-              display: "flex",
-              justifyContent: "center",
-              gap: "10px",
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Search listings..."
-              style={{
-                padding: "10px",
-                width: "300px",
-                borderRadius: "5px",
-                border: "1px solid #ddd",
-              }}
-            />
-            <select
-              style={{ padding: "10px", borderRadius: "5px" }}
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-            >
-              <option value="">All Categories</option>
-              <option value="Gym">Gym</option>
-              <option value="Cafe">Cafe</option>
-              <option value="General Store">General Store</option>
-              <option value="Medical">Medical</option>
-              <option value="Staying">Staying</option>
-              <option value="Restaurant">Restaurant</option>
-            </select>
-            <select
-              style={{ padding: "10px", borderRadius: "5px" }}
-              value={selectedPrice}
-              onChange={(e) => setSelectedPrice(e.target.value)}
-            >
-              <option value="">All Prices</option>
-              <option value="0-100">0-100 ₹</option>
-              <option value="101-500">101-500 ₹</option>
-              <option value="501-1000">501-1000 ₹</option>
-              <option value="1001-5000">1001-5000 ₹</option>
-              <option value="5001-10000">5001-10000 ₹</option>
-            </select>
-            <button
-              style={{
-                padding: "10px 20px",
-                borderRadius: "5px",
-                border: "1px solid red",
-                backgroundColor: "white",
-                color: "red",
-                cursor: "pointer",
-              }}
-            >
-              Map View
-            </button>
-          </div>
-        </main>
-
-        {/* Categories section */}
-        <Categories onSelect={setSelectedCategory} />
-
-        {/* Listings filtered by category and price */}
-        <Listings
-          category={selectedCategory}
-          priceRange={selectedPrice}
-          listings={businessListings}
-          currentUser={user}
-          onDeleted={handleListingDeleted}
-        />
-
-        {/* Footer */}
-        <Footer />
-      </div>
+          {/* Footer */}
+          <Footer />
+        </div>
     </GoogleOAuthProvider>
   );
 }

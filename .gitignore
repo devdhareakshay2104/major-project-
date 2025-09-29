@@ -1,0 +1,33 @@
+# Node
+exploreB/node_modules/
+exploreF/node_modules/
+
+# Env and local config
+*.env
+exploreB/.env
+exploreF/.env
+.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+exploreF/build/
+exploreB/dist/
+
+# Uploads and cache
+uploads/
+.expo/
+.cache/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Misc
+*.local

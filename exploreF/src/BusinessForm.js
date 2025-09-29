@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
 
 const categories = [
   "Gym", "Cafe", "General Store", "Medical", "Staying", "Restaurant"
@@ -81,30 +82,26 @@ const BusinessForm = ({ onCancel, onSuccess }) => {
     e.preventDefault();
 
     try {
-      // Prepare multipart form data
-      const formData = new FormData();
-      formData.append("name", form.name);
-      formData.append("category", form.category);
-      formData.append("description", form.description);
-      formData.append("priceMin", form.priceMin);
-      formData.append("priceMax", form.priceMax);
-      formData.append("location", form.location);
-      if (form.latitude && form.longitude) {
-        formData.append("latitude", form.latitude);
-        formData.append("longitude", form.longitude);
-      }
-      formData.append("hours", JSON.stringify(form.hours));
-      form.images.forEach((file, idx) => {
-        if (file) formData.append(`image${idx + 1}`, file);
-      });
-
       const token = localStorage.getItem("token");
-      const response = await fetch("http://localhost:5000/api/listings", {
+      const fd = new FormData();
+      fd.append('name', form.name);
+      fd.append('category', form.category);
+      fd.append('description', form.description);
+      fd.append('priceMin', form.priceMin || 0);
+      fd.append('priceMax', form.priceMax || 0);
+      fd.append('location', JSON.stringify({
+        address: form.location,
+        coordinates: form.latitude && form.longitude ? { type: 'Point', coordinates: [Number(form.longitude), Number(form.latitude)] } : undefined
+      }));
+      fd.append('businessHours', JSON.stringify(form.hours));
+      fd.append('hasTableBooking', 'true');
+      fd.append('hasFoodOrdering', 'false');
+      form.images.forEach(file => { if (file) fd.append('images', file); });
+
+      const response = await fetch("http://localhost:5000/api/businesses", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd
       });
 
       if (response.ok) {
@@ -158,6 +155,7 @@ const BusinessForm = ({ onCancel, onSuccess }) => {
         {[0, 1, 2].map(idx => (
           <input type="file" key={idx} accept="image/*" onChange={e => handleImageChange(e, idx)} style={{ width: "100%", margin: "4px 0" }} />
         ))}
+        <div style={{ fontSize: 12, color: '#666' }}>Note: For now, images are not uploaded; you can add URLs later.</div>
       </div>
       
       <div style={{ marginBottom: 12 }}>
@@ -175,8 +173,6 @@ const BusinessForm = ({ onCancel, onSuccess }) => {
           </div>
         )}
       </div>
-// Add Mapbox CSS import at the top
-import 'mapbox-gl/dist/mapbox-gl.css';
       
       <div style={{ marginBottom: 20 }}>
         <label>Business Hours</label>

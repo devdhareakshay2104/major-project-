@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from 'react-router-dom';
 
 const footerStyles = {
   background: "#fff",
@@ -41,10 +42,10 @@ const Footer = () => (
       </div>
       <div style={sectionStyles}>
         <div style={titleStyles}>Quick Links</div>
-        <div style={linksStyles}>Home</div>
-        <div style={linksStyles}>Listings</div>
-        <div style={linksStyles}>Favorites</div>
-        <div style={linksStyles}>Map View</div>
+        <div style={linksStyles}><Link to="/">Home</Link></div>
+        <div style={linksStyles}><Link to="/listings">Listings</Link></div>
+        <div style={linksStyles}><Link to="/favorites">Favorites</Link></div>
+        <div style={linksStyles}><Link to="/map">Map View</Link></div>
       </div>
       <div style={sectionStyles}>
         <div style={titleStyles}>Categories</div>
@@ -54,8 +55,8 @@ const Footer = () => (
       </div>
       <div style={sectionStyles}>
         <div style={titleStyles}>For Business</div>
-        <div style={linksStyles}>List Your Business</div>
-        <div style={linksStyles}>Business Dashboard</div>
+        <div style={linksStyles}><Link to="/list-business">List Your Business</Link></div>
+        <div style={linksStyles}><Link to="/dashboard/business">Business Dashboard</Link></div>
       </div>
     </div>
     <div style={{ textAlign: "center", marginTop: "32px", color: "#bbb", fontSize: "16px" }}>

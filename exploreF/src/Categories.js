@@ -10,7 +10,7 @@ const categories = [
   { name: "Restaurant", description: "Dining and restaurants", iconClass: "bx bx-restaurant" },
 ];
 
-export default function Categories({ onSelect }) {
+export default function Categories({ onSelect = () => {} }) {
   return (
     <div style={{ background: '#fafbfc', borderRadius: 16, margin: '40px 0', padding: '30px 10px' }}>
       <h2 style={{ color: 'red', textAlign: 'center', marginBottom: 10 }}>Explore Categories</h2>
